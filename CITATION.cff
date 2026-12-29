@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: srCairn
+message: If you use this software, please cite it.
+type: software
+authors:
+  - alias: koridoesstuff
+    affiliation: North Carolina A&T State University
+repository-code: https://github.com/koridoesstuff/srcairn
+license: MIT
+version: 0.1.0

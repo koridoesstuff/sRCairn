@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.sam
+*.bam
+*.bai
+*.fastq
+*.fastqsanger

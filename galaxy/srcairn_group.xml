@@ -1,0 +1,56 @@
+<tool id="srcairn_group" name="srCairn Group" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>build loci from aligned reads and write a GTF</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements"/>
+    <command detect_errors="exit_code"><![CDATA[
+python '$__tool_directory__/srcairn.py' group
+    --counts '$counts'
+    --sam '$sam'
+    --out groups
+    --min-overlap $min_overlap
+    --min-ratio $min_ratio
+    --multi $multi
+    ]]></command>
+    <inputs>
+        <param name="counts" type="data" format="tabular" label="Counts table"
+               help="The counts table from AnnoSeed collapse."/>
+        <param name="sam" type="data" format="sam" label="Alignments of those sequences (SAM)"
+               help="Align the unique FASTA to the reference, then give the SAM here."/>
+        <param name="min_overlap" type="float" value="0.8" min="0.0" max="1.0"
+               label="Minimum overlap with the seed"
+               help="Share of a sequence's own length that must overlap the group seed for it to join. Default 0.8."/>
+        <param name="min_ratio" type="float" value="0.5" min="0.0" max="1.0"
+               label="Minimum length ratio to the seed"
+               help="A sequence joins only if its length is at least this share of the seed's length. Default 0.5."/>
+        <param name="multi" type="select" label="Sequences placed at more than one position">
+            <option value="skip" selected="true">Skip them</option>
+            <option value="all">Count them at every position</option>
+        </param>
+    </inputs>
+    <outputs>
+        <data name="gtf" format="gtf" from_work_dir="groups.gtf"
+              label="${tool.name} on ${on_string}: GTF"/>
+        <data name="counts_out" format="tabular" from_work_dir="groups_counts.tsv"
+              label="${tool.name} on ${on_string}: counts per group"/>
+        <data name="members" format="tabular" from_work_dir="groups_members.tsv"
+              label="${tool.name} on ${on_string}: group members"/>
+    </outputs>
+    <help><![CDATA[
+Groups aligned sequences into loci. The most abundant sequence at a locus seeds the
+group; another sequence joins it only if it overlaps the seed across at least
+**--min-overlap** of its own length and is at least **--min-ratio** of the seed's
+length.
+
+Both defaults were measured rather than chosen. Across 0.5 to 1.0 the group count
+roughly doubles while attribution of the known miRNAs does not move, so
+**--min-overlap** is a granularity setting. **--min-ratio** is load-bearing and 0.5 is
+the value at which published novel miRNAs are recovered.
+
+Outputs a GTF of the groups, a per-group counts table, and the member sequences of each
+group. Note that counting the GTF with featureCounts is not meaningful where groups
+overlap each other: use the counts table this tool produces.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

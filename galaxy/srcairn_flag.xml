@@ -1,0 +1,40 @@
+<tool id="srcairn_flag" name="srCairn Flag" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>mark loci that look like adapter, repeat, host RNA or degradation</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements"/>
+    <command detect_errors="exit_code"><![CDATA[
+python '$__tool_directory__/srcairn.py' flag
+    --groups '$groups'
+    --out flagged
+    --max-len $max_len
+    --min-len $min_len
+#if $human
+    --human '$human'
+#end if
+    ]]></command>
+    <inputs>
+        <param name="groups" type="data" format="tabular" label="Per-group counts table"
+               help="The counts table from AnnoSeed group."/>
+        <param name="human" type="data" format="fasta" optional="true"
+               label="Sequences that aligned to the host genome (optional)"
+               help="The aligned FASTA from a run of the same sequences against the host genome. Supplying it enables the host_hit flag."/>
+        <param name="max_len" type="integer" value="30" min="1"
+               label="Longest group treated as a mature small RNA"
+               help="A group longer than this is flagged as degradation. Default 30."/>
+        <param name="min_len" type="integer" value="15" min="1"
+               label="Shortest group trusted"
+               help="A group shorter than this is flagged as too short. Default 15."/>
+    </inputs>
+    <outputs>
+        <data name="flagged" format="tabular" from_work_dir="flagged_flagged.tsv"
+              label="${tool.name} on ${on_string}: flagged groups"/>
+    </outputs>
+    <help><![CDATA[
+Annotates each group with flags: adapter, low complexity, multimapped, host hit, and
+length. Flags are reported, not removed. Treating a flag as a filter is unsafe — in the
+EBV data, discarding every low-complexity group removes a real miRNA entirely.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

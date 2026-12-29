@@ -1,0 +1,37 @@
+<tool id="srcairn_collapse" name="srCairn Collapse" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>dedupe reads per sample and merge them into one set</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements"/>
+    <command detect_errors="exit_code"><![CDATA[
+python '$__tool_directory__/srcairn.py' collapse
+    --out collapsed
+#for $s in $samples
+    '${s.label}=${s.fasta}'
+#end for
+    ]]></command>
+    <inputs>
+        <repeat name="samples" title="Sample" min="1" default="1">
+            <param name="label" type="text" value="sample1" label="Sample name"
+                   help="Used as the column header in the counts table. Letters, digits, underscore and hyphen only.">
+                <validator type="regex" message="Letters, digits, underscore and hyphen only">^[A-Za-z0-9_-]+$</validator>
+            </param>
+            <param name="fasta" type="data" format="fasta" label="Reads for this sample (FASTA)"/>
+        </repeat>
+    </inputs>
+    <outputs>
+        <data name="unique_fasta" format="fasta" from_work_dir="collapsed.fasta"
+              label="${tool.name} on ${on_string}: unique sequences"/>
+        <data name="counts" format="tabular" from_work_dir="collapsed_counts.tsv"
+              label="${tool.name} on ${on_string}: counts per sequence"/>
+    </outputs>
+    <help><![CDATA[
+Removes duplicate sequences within each sample, merges the samples, and removes
+duplicates again, keeping a per-sample read count for every distinct sequence.
+
+Outputs the non-redundant FASTA and a counts table. The FASTA is the input to an
+aligner; the counts table is the input to **AnnoSeed group**.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

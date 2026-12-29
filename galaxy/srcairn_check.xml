@@ -1,0 +1,31 @@
+<tool id="srcairn_check" name="srCairn Check" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>compare locus counts against an existing annotation</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements"/>
+    <command detect_errors="exit_code"><![CDATA[
+python '$__tool_directory__/srcairn.py' check
+    --groups '$groups'
+    --known '$known'
+    $any_strand
+    > '$report'
+    ]]></command>
+    <inputs>
+        <param name="groups" type="data" format="tabular" label="Per-group counts table"/>
+        <param name="known" type="data" format="tabular" label="Known features and their counts"
+               help="For example a featureCounts table for an existing annotation."/>
+        <param name="any_strand" type="boolean" checked="false" truevalue="--any-strand" falsevalue=""
+               label="Count groups on both strands"
+               help="Leave off unless reproducing an unstranded run. Strandedness matters: an either-strand model was off by 89% on the EBV control line."/>
+    </inputs>
+    <outputs>
+        <data name="report" format="txt" label="${tool.name} on ${on_string}: comparison"/>
+    </outputs>
+    <help><![CDATA[
+Compares the per-group counts with counts from an existing annotation, for the loci the
+two have in common. Use it to show that the de novo annotation reproduces an established
+counter where the answer is already known.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

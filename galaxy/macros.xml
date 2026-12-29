@@ -1,0 +1,22 @@
+<macros>
+    <token name="@TOOL_VERSION@">0.1.0</token>
+    <token name="@VERSION_SUFFIX@">0</token>
+    <token name="@PROFILE@">23.0</token>
+    <xml name="requirements">
+        <requirements>
+            <requirement type="package" version="3.11">python</requirement>
+        </requirements>
+    </xml>
+    <xml name="citations">
+        <citations>
+            <citation type="bibtex">
+@misc{srcairn,
+  author = {Zaitkhan, Alinur and Muganda, Perpetua},
+  title  = {srCairn: de novo small RNA locus annotation and counting from aligned reads},
+  year   = {2026},
+  url    = {https://github.com/koridoesstuff/srcairn}
+}
+            </citation>
+        </citations>
+    </xml>
+</macros>
